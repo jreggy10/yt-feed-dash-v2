@@ -1,0 +1,21 @@
+{
+  "collections": {
+    "watches": {
+      "fields": {
+        "video_id": { "type": "string", "required": true, "maxLength": 32, "trim": true },
+        "watched": { "type": "boolean", "default": true },
+        "state": { "type": "string", "maxLength": 24, "trim": true },
+        "title": { "type": "string", "maxLength": 200, "trim": true },
+        "channel": { "type": "string", "maxLength": 80, "trim": true },
+        "device": { "type": "string", "maxLength": 40, "trim": true }
+      },
+      "access": {
+        "read": "public",
+        "insert": "public",
+        "update": "owner",
+        "delete": "owner"
+      },
+      "rateLimit": "600/hour/ip"
+    }
+  }
+}

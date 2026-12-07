@@ -1,0 +1,14 @@
+# feed output written by the collector (served by `pnpm dev`, copied into dist/ on build)
+public/data/
+data/
+
+# build output and dependencies
+dist/
+node_modules/
+
+# local here.now publish state (slug is machine-specific)
+.herenow/state.json
+
+# python bytecode
+__pycache__/
+*.tsbuildinfo
