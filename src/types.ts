@@ -41,7 +41,7 @@ export interface FeedData {
 /** What a video is to you. 'open' means neither watched nor dismissed. */
 export type WatchStatus = 'watched' | 'skipped' | 'open';
 
-/** One row of the here.now Site Data `watches` collection (append-only). */
+/** One record of the `watches` collection (newest per video wins). */
 export interface WatchRecord {
   id?: string;
   createdAt?: string;

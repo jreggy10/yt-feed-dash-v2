@@ -53,7 +53,6 @@ export async function syncFromServer(): Promise<number | null> {
     set({ ...state, remoteUp: false });
     return null;
   }
-  if (log.truncated) console.warn('[ytfeed] watch log is longer than the page reads; some records were skipped');
   const { state: next, added } = mergeServer(state, latestPerVideo(log.records), log.truncated);
   set(next);
   return added;

@@ -1,14 +1,14 @@
-# feed output written by the collector (served by `pnpm dev`, copied into dist/ on build)
+# feed written by local collector runs (served by `bun dev`; production reads Redis)
 public/data/
+# local collector state (cache.json, scores.json)
 data/
 
 # build output and dependencies
 dist/
 node_modules/
-
-# local here.now publish state (slug is machine-specific)
-.herenow/state.json
-
-# python bytecode
-__pycache__/
 *.tsbuildinfo
+
+# secrets and Vercel CLI link
+.env*
+!.env.example
+.vercel/

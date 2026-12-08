@@ -10,6 +10,12 @@ export const LS = {
   search: 'ytfeed.search.v1',
   topic: 'ytfeed.topic.v1',
   device: 'ytfeed.device.v1',
+  // added in v2
+  mutes: 'ytfeed.mutes.v2',
+  duration: 'ytfeed.duration.v2',
+  view: 'ytfeed.view.v2',
+  requests: 'ytfeed.requests.v2',
+  passphrase: 'ytfeed.passphrase.v2',
 } as const;
 
 export function read<T>(key: string, fallback: T): T {

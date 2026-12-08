@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { WatchRecord } from '../types';
-import { applyLocal, clearWatched, confirmPushed, emptySync, mergeServer, pending, pendingBlob } from './syncState';
+import { applyLocal, clearWatched, confirmPushed, emptySync, mergeServer, pending } from './syncState';
 import { latestPerVideo, statusOf } from './watchLog';
 
 const rec = (id: string, state: string | undefined, at: string, extra = {}): WatchRecord => ({
@@ -72,9 +72,5 @@ describe('local changes and pending', () => {
     const s = clearWatched(synced);
     expect(s.watched).toEqual({});
     expect(pending(s).dels).toEqual(['a']);
-  });
-  it('builds the Hermes hand-off blob', () => {
-    const s = applyLocal(applyLocal(emptySync(), 'w', 'watched', 'now'), 'k', 'skipped', 'now');
-    expect(pendingBlob(pending(s))).toBe('ytfeed-watch v1\n+ w\n~ k');
   });
 });

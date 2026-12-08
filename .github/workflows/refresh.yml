@@ -1,0 +1,53 @@
+# Hourly feed refresh: fetch every channel (yt-dlp, RSS fallback), score new videos
+# with Jev, answer channel requests, and write the feed to Upstash Redis, which
+# /api/feed serves. Commits config/channels.json only when a channel was added.
+#
+# Secrets (Settings → Secrets and variables → Actions):
+#   KV_REST_API_URL, KV_REST_API_TOKEN   — from the Upstash integration in Vercel
+#   TYPESAFE_API_KEY or OPENROUTER_API_KEY — optional; without one videos go unscored
+name: Refresh feed
+
+on:
+  schedule:
+    - cron: '17 * * * *' # hourly, off the top of the hour when Actions is busiest
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - run: bun install --frozen-lockfile
+
+      - name: Install yt-dlp
+        run: python3 -m pip install --user --upgrade yt-dlp
+
+      - name: Refresh
+        env:
+          KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
+          KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
+          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          test -n "$KV_REST_API_URL" || { echo "::error::KV_REST_API_URL secret is not set"; exit 1; }
+          bun collector/main.ts --verbose
+
+      - name: Commit roster changes
+        run: |
+          if git diff --quiet -- config/channels.json; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add config/channels.json
+          git commit -m 'Add requested channel(s) to the roster'
+          git pull --rebase --quiet && git push

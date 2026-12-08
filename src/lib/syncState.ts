@@ -146,12 +146,6 @@ export function pending(s: SyncState): Pending {
   return { adds, skips, dels, total: adds.length + skips.length + dels.length };
 }
 
-/** Plain-text hand-off for when the sync service is down (pasted to Hermes). */
-export function pendingBlob(p: Pending): string {
-  if (!p.total) return '';
-  return ['ytfeed-watch v1', ...p.adds.map((i) => `+ ${i}`), ...p.skips.map((i) => `~ ${i}`),
-    ...p.dels.map((i) => `- ${i}`)].join('\n');
-}
 
 /** Clear local history; server-known entries become undos waiting to be pushed. */
 export function clearWatched(s: SyncState): SyncState {
