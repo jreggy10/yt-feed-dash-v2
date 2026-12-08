@@ -1,8 +1,13 @@
 // Refresh every channel from YouTube, a few at a time, keeping roster order.
-import { FETCH_WORKERS } from './config';
+import type { Video } from '../src/types';
+import { FETCH_WORKERS, MAX_AGE_DAYS } from './config';
 import type { Channel } from './roster';
 import { mapLimit, nowIso } from './util';
 import { handleOf, toVideos, type FetchChannel } from './ytdlp';
+
+/** Drops videos older than MAX_AGE_DAYS; undated ones are kept. */
+export const recent = (videos: Video[], now = Date.now()) =>
+  videos.filter((v) => !v.published || now - Date.parse(v.published) <= MAX_AGE_DAYS * 86_400_000);
 
 /** Fallback by channel id (the RSS feed) for when yt-dlp comes back empty. */
 export type FetchById = (channelId: string) => ReturnType<FetchChannel>;
@@ -33,7 +38,8 @@ export async function collectOne(c: Channel, fetchChannel: FetchChannel, log: (m
     handle: handleOf(c.url, d) || c.handle,
     added: c.added,
     followers: d.channel_follower_count ?? c.followers ?? null,
-    videos: fresh.length ? fresh : (c.videos ?? []),
+    // an empty fetch keeps the last good list; a channel with only old uploads ends up empty
+    videos: recent(fresh.length ? fresh : (c.videos ?? [])),
     checked: nowIso(),
   };
 }

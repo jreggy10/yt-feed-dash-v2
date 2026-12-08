@@ -23,6 +23,8 @@ export type Config = ReturnType<typeof config>;
 
 /** newest videos kept per channel: room for hidden shows without emptying a channel */
 export const KEEP_PER_CHANNEL = 15;
+/** videos older than this are left out of the feed (and never judged) */
+export const MAX_AGE_DAYS = 30;
 export const FETCH_WORKERS = 4;
 export const JUDGE_WORKERS = 8;
 export const YTDLP_TIMEOUT_MS = 120_000;

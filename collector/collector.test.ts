@@ -9,7 +9,7 @@ import { judgeAll, judgeOne, type Judge } from './judge';
 import { main } from './main';
 import { processRequests } from './requests';
 import { loadRoster, saveRoster, type Channel } from './roster';
-import { collectOne } from './collect';
+import { collectOne, recent } from './collect';
 import { parseFeed } from './rss';
 import { FEED, fileState, kvState } from './state';
 import { toVideos, type YtdlpChannel } from './ytdlp';
@@ -101,24 +101,33 @@ describe('roster + cache', () => {
 });
 
 describe('rss fallback', () => {
+  const RECENT = new Date(Date.now() - 86_400_000).toISOString().replace(/\.\d{3}Z$/, '+00:00');
   const xml = `<?xml version="1.0"?><feed xmlns:yt="x" xmlns:media="y">
  <yt:channelId>abc123</yt:channelId><title>Tom &amp; Jerry</title>
  <entry><yt:videoId>v1</yt:videoId><title>It&#39;s &quot;here&quot;</title>
   <link rel="alternate" href="https://www.youtube.com/watch?v=v1"/>
-  <published>2026-12-01T10:00:00+00:00</published><media:statistics views="42"/></entry>
+  <published>${RECENT}</published><media:statistics views="42"/></entry>
  <entry><yt:videoId>s1</yt:videoId><title>a short</title>
   <link rel="alternate" href="https://www.youtube.com/shorts/s1"/><published>2026-12-02T10:00:00+00:00</published></entry>
 </feed>`;
   it('parses entries, decodes entities and drops Shorts', () => {
     const d = parseFeed(xml)!;
     expect(d).toMatchObject({ channel: 'Tom & Jerry', channel_id: 'UCabc123' });
-    expect(d.entries).toEqual([{ id: 'v1', title: 'It\'s "here"', timestamp: Date.parse('2026-12-01T10:00:00Z') / 1000, view_count: 42 }]);
+    expect(d.entries).toEqual([{ id: 'v1', title: 'It\'s "here"', timestamp: Date.parse(RECENT) / 1000, view_count: 42 }]);
   });
   it('is used when yt-dlp comes back empty, keeping known durations', async () => {
     const c: Channel = { url: 'https://www.youtube.com/@t', channel_id: 'UCabc123', name: 'T', videos: toVideos([{ id: 'v1', duration: 300 }]) };
     const got = await collectOne(c, async () => null, () => {}, async () => parseFeed(xml));
     expect(got.last_error).toBeUndefined();
     expect(got.videos).toMatchObject([{ id: 'v1', duration: 300, views: 42 }]);
+  });
+});
+
+describe('max age', () => {
+  it('drops videos older than 30 days but keeps undated ones', () => {
+    const day = 86_400_000, now = Date.parse('2026-12-07T00:00:00Z');
+    const v = (id: string, ago: number | null) => ({ ...toVideos([{ id }])[0]!, published: ago == null ? null : new Date(now - ago * day).toISOString() });
+    expect(recent([v('new', 2), v('old', 45), v('undated', null)], now).map((x) => x.id)).toEqual(['new', 'undated']);
   });
 });
 
