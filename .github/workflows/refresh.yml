@@ -3,7 +3,8 @@
 # /api/feed serves. Commits config/channels.json only when a channel was added.
 #
 # Secrets (Settings → Secrets and variables → Actions):
-#   KV_REST_API_URL, KV_REST_API_TOKEN   — from the Upstash integration in Vercel
+#   UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN — from the Upstash console
+#     (or KV_REST_API_URL, KV_REST_API_TOKEN if Redis was added through Vercel)
 #   TYPESAFE_API_KEY or OPENROUTER_API_KEY — optional; without one videos go unscored
 name: Refresh feed
 
@@ -37,10 +38,12 @@ jobs:
         env:
           KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
           KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
+          UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
-          test -n "$KV_REST_API_URL" || { echo "::error::KV_REST_API_URL secret is not set"; exit 1; }
+          test -n "$KV_REST_API_URL$UPSTASH_REDIS_REST_URL" || { echo "::error::Redis secrets are not set"; exit 1; }
           bun collector/main.ts --verbose
 
       - name: Commit roster changes
